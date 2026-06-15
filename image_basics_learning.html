@@ -1,0 +1,596 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.container { padding: 1.5rem 0; }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.5rem; }
+.nav-btn { padding: 6px 14px; font-size: 13px; border: 0.5px solid var(--color-border-secondary); border-radius: 20px; background: transparent; color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s; }
+.nav-btn.active { background: var(--color-background-info); color: var(--color-text-info); border-color: transparent; font-weight: 500; }
+.section { display: none; }
+.section.active { display: block; }
+.card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+.tag { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 10px; margin-bottom: 8px; }
+.tag-blue { background: #E6F1FB; color: #0C447C; }
+.tag-purple { background: #EEEDFE; color: #3C3489; }
+.tag-teal { background: #E1F5EE; color: #085041; }
+.tag-amber { background: #FAEEDA; color: #633806; }
+.section-title { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+.section-sub { font-size: 14px; color: var(--color-text-secondary); margin-bottom: 1.25rem; }
+.desc { font-size: 14px; color: var(--color-text-secondary); line-height: 1.7; margin-top: 6px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+h3 { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+
+/* Pixel demo */
+.pixel-grid { display: grid; gap: 2px; width: fit-content; margin: 12px auto; }
+.pixel { width: 32px; height: 32px; border-radius: 3px; cursor: pointer; transition: transform 0.1s; border: 1.5px solid rgba(0,0,0,0.1); }
+.pixel:hover { transform: scale(1.15); z-index: 1; }
+.pixel-info { font-size: 13px; color: var(--color-text-secondary); text-align: center; margin-top: 8px; }
+
+/* RGB sliders */
+.slider-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.slider-label { font-size: 13px; font-weight: 500; width: 14px; }
+.slider-row input[type=range] { flex: 1; }
+.slider-val { font-size: 13px; width: 30px; text-align: right; color: var(--color-text-secondary); }
+.color-preview { width: 100%; height: 80px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); margin-top: 10px; transition: background 0.1s; }
+.hex-display { text-align: center; font-size: 13px; color: var(--color-text-secondary); margin-top: 6px; font-family: var(--font-mono); }
+
+/* HSV wheel placeholder */
+.hsv-demo { display: flex; gap: 12px; align-items: flex-start; }
+.hsv-wheel { position: relative; width: 120px; height: 120px; border-radius: 50%; flex-shrink: 0; }
+.hsv-sliders { flex: 1; }
+
+/* LAB visual */
+.lab-axis { position: relative; height: 60px; margin: 8px 0; border-radius: var(--border-radius-md); overflow: hidden; }
+.lab-label { font-size: 11px; color: var(--color-text-secondary); position: absolute; bottom: 4px; }
+
+/* Grayscale strip */
+.gray-strip { display: flex; height: 48px; border-radius: var(--border-radius-md); overflow: hidden; margin: 10px 0; }
+.gray-cell { flex: 1; }
+
+/* Binary demo */
+.binary-grid { display: grid; gap: 1px; width: fit-content; margin: 10px auto; }
+.bin-cell { width: 20px; height: 20px; font-size: 9px; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.7); font-family: var(--font-mono); }
+
+/* Format table */
+.fmt-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.fmt-table th { text-align: left; color: var(--color-text-secondary); font-weight: 500; padding: 6px 8px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.fmt-table td { padding: 6px 8px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); vertical-align: middle; }
+.fmt-table tr:last-child td { border-bottom: none; }
+.badge { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 8px; font-weight: 500; }
+.badge-loss { background: #FCEBEB; color: #791F1F; }
+.badge-lossless { background: #EAF3DE; color: #27500A; }
+.badge-both { background: #FAEEDA; color: #633806; }
+
+/* Compression visual */
+.comp-bar { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.comp-label { font-size: 13px; color: var(--color-text-secondary); width: 60px; }
+.comp-track { flex: 1; height: 20px; background: var(--color-background-secondary); border-radius: 4px; overflow: hidden; }
+.comp-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; color: #0C447C; font-weight: 500; }
+
+/* Ask button */
+.ask-btn { margin-top: 1rem; padding: 8px 16px; font-size: 13px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: transparent; color: var(--color-text-primary); cursor: pointer; }
+.ask-btn:hover { background: var(--color-background-secondary); }
+</style>
+
+<h2 class="sr-only">图像基础知识互动学习模块，包含像素、RGB、HSV、LAB、灰度图、二值图、图像格式和图像压缩八个章节。</h2>
+
+<div class="container">
+  <div class="nav" id="nav"></div>
+  <div id="content"></div>
+</div>
+
+<script>
+const topics = [
+  { id: 'pixel', label: '像素', tag: 'blue', tagText: '基础' },
+  { id: 'rgb', label: 'RGB', tag: 'blue', tagText: '色彩模型' },
+  { id: 'hsv', label: 'HSV', tag: 'purple', tagText: '色彩模型' },
+  { id: 'lab', label: 'LAB', tag: 'purple', tagText: '色彩模型' },
+  { id: 'gray', label: '灰度图', tag: 'teal', tagText: '图像类型' },
+  { id: 'binary', label: '二值图', tag: 'teal', tagText: '图像类型' },
+  { id: 'format', label: '图像格式', tag: 'amber', tagText: '存储' },
+  { id: 'compress', label: '图像压缩', tag: 'amber', tagText: '存储' },
+];
+
+const sections = {
+  pixel: `
+    <div class="section-title">像素 Pixel</div>
+    <div class="section-sub">图像的最小组成单位——每张图片都由无数个彩色小方块拼接而成</div>
+    <div class="card">
+      <span class="tag tag-blue">核心概念</span>
+      <h3>什么是像素？</h3>
+      <p class="desc">Pixel = Picture Element。每个像素记录一个位置的颜色值。图像分辨率（如 1920×1080）表示水平 1920 个、垂直 1080 个像素，共约 200 万像素（2MP）。</p>
+      <p class="desc" style="margin-top:8px">悬停查看单个像素的颜色信息：</p>
+      <div id="pixel-grid-container"></div>
+      <div class="pixel-info" id="pixel-info">悬停到像素上查看详情</div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <span class="tag tag-blue">分辨率</span>
+        <h3>像素密度 PPI</h3>
+        <p class="desc">PPI = 每英寸像素数。屏幕 72–144 PPI；印刷需 300 PPI；手机屏幕可达 400+ PPI（Retina 屏）。</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-blue">位深度</span>
+        <h3>每像素存储</h3>
+        <p class="desc">1-bit = 2色；8-bit = 256色；24-bit = 1677万色（RGB各8位）；32-bit 含透明度通道（RGBA）。</p>
+      </div>
+    </div>
+    <button class="ask-btn" onclick="sendPrompt('像素和分辨率有什么实际应用？请举例说明')">深入了解像素与分辨率 ↗</button>
+  `,
+
+  rgb: `
+    <div class="section-title">RGB 色彩模型</div>
+    <div class="section-sub">红绿蓝三原色叠加——计算机显示器的标准色彩表示方式</div>
+    <div class="card">
+      <span class="tag tag-blue">互动演示</span>
+      <h3>调节 RGB 三通道</h3>
+      <div id="rgb-sliders" style="margin-top:12px"></div>
+      <div class="color-preview" id="rgb-preview"></div>
+      <div class="hex-display" id="hex-display"></div>
+    </div>
+    <div class="grid3">
+      <div class="card">
+        <span class="tag tag-blue">加色混合</span>
+        <h3>原理</h3>
+        <p class="desc">R+G+B=白；R+G=黄；R+B=洋红；G+B=青。三色全0=黑色，全255=白色。</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-blue">范围</span>
+        <h3>取值</h3>
+        <p class="desc">每通道 0–255（8bit），共 256³ ≈ 1677 万种颜色组合。也可用0.0–1.0浮点表示。</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-blue">存储</span>
+        <h3>数组形式</h3>
+        <p class="desc">彩色图像存为 H×W×3 的三维数组，每个位置存 [R, G, B] 三个字节。</p>
+      </div>
+    </div>
+    <button class="ask-btn" onclick="sendPrompt('RGB在OpenCV中是BGR顺序，这是为什么？有什么注意事项？')">了解 OpenCV 中的 BGR 顺序 ↗</button>
+  `,
+
+  hsv: `
+    <div class="section-title">HSV 色彩模型</div>
+    <div class="section-sub">更接近人类感知的颜色描述方式——色相、饱和度、明度</div>
+    <div class="card">
+      <span class="tag tag-purple">互动演示</span>
+      <h3>调节 HSV 三分量</h3>
+      <div id="hsv-sliders" style="margin-top:12px"></div>
+      <div class="color-preview" id="hsv-preview"></div>
+      <div class="hex-display" id="hsv-display"></div>
+    </div>
+    <div class="grid3">
+      <div class="card">
+        <span class="tag tag-purple">H — 色相</span>
+        <h3>Hue</h3>
+        <p class="desc">颜色的种类，0°–360° 对应色轮：0°红，60°黄，120°绿，180°青，240°蓝，300°洋红。</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-purple">S — 饱和度</span>
+        <h3>Saturation</h3>
+        <p class="desc">颜色的纯度/鲜艳程度，0%=灰色，100%=纯色。降低饱和度颜色趋向灰白。</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-purple">V — 明度</span>
+        <h3>Value</h3>
+        <p class="desc">颜色的亮暗，0%=纯黑，100%=最亮。可独立调节亮度而不改变颜色种类。</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>为什么用 HSV？</h3>
+      <p class="desc">在图像处理中，HSV 非常适合<strong style="font-weight:500">颜色分割</strong>：只需限定 H 范围即可提取某种颜色，不受光照变化（V）影响。例如检测红色物体：H ∈ [0°,15°] ∪ [345°,360°]，不需要精确匹配 RGB 三个值。</p>
+    </div>
+    <button class="ask-btn" onclick="sendPrompt('如何用HSV在OpenCV中检测红色物体？请给出代码示例')">用 HSV 做颜色检测 ↗</button>
+  `,
+
+  lab: `
+    <div class="section-title">LAB 色彩空间</div>
+    <div class="section-sub">感知均匀的色彩空间——数值差异与人眼感知差异成正比</div>
+    <div class="card">
+      <span class="tag tag-purple">三个分量</span>
+      <h3>L*, a*, b*</h3>
+      <div style="margin-top:12px">
+        <div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-secondary);margin-bottom:4px"><span>L* 明度轴</span><span>0（黑）→ 100（白）</span></div>
+          <div class="lab-axis" style="background: linear-gradient(to right, #000, #fff);">
+            <span class="lab-label" style="left:8px">0</span><span class="lab-label" style="right:8px">100</span>
+          </div>
+        </div>
+        <div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-secondary);margin-bottom:4px"><span>a* 红绿轴</span><span>-128（绿）→ +127（红）</span></div>
+          <div class="lab-axis" style="background: linear-gradient(to right, #008000, #808080, #ff0000);">
+            <span class="lab-label" style="left:8px">-128</span><span class="lab-label" style="right:8px">+127</span>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-secondary);margin-bottom:4px"><span>b* 蓝黄轴</span><span>-128（蓝）→ +127（黄）</span></div>
+          <div class="lab-axis" style="background: linear-gradient(to right, #0000ff, #808080, #ffff00);">
+            <span class="lab-label" style="left:8px">-128</span><span class="lab-label" style="right:8px">+127</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <span class="tag tag-purple">感知均匀</span>
+        <h3>核心优势</h3>
+        <p class="desc">ΔE（色差）数值与人眼感知差异一一对应。ΔE &lt; 1 人眼难以分辨；ΔE &gt; 5 明显可见色差。</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-purple">应用场景</span>
+        <h3>典型用途</h3>
+        <p class="desc">图像质量评估、印刷色彩校准、图像去雾/增强、人脸美颜（L通道独立处理亮度）。</p>
+      </div>
+    </div>
+    <button class="ask-btn" onclick="sendPrompt('LAB色彩空间和RGB、HSV相比各有什么优劣？什么时候选用LAB？')">对比三种色彩空间 ↗</button>
+  `,
+
+  gray: `
+    <div class="section-title">灰度图</div>
+    <div class="section-sub">只保留亮度信息——每个像素只有一个值，从黑到白</div>
+    <div class="card">
+      <span class="tag tag-teal">可视化</span>
+      <h3>256 级灰度</h3>
+      <div class="gray-strip" id="gray-strip"></div>
+      <p class="desc">灰度值 0 = 纯黑，255 = 纯白。每个像素只需 1 字节（8bit）存储，存储量是彩色图的 1/3。</p>
+    </div>
+    <div class="card">
+      <span class="tag tag-teal">转换公式</span>
+      <h3>RGB → 灰度</h3>
+      <p class="desc" style="font-family: var(--font-mono); font-size: 13px; background: var(--color-background-secondary); padding: 10px; border-radius: 6px; margin-top:8px">Gray = 0.299·R + 0.587·G + 0.114·B</p>
+      <p class="desc" style="margin-top:8px">权重不同是因为人眼对绿色最敏感（0.587），对红色次之（0.299），对蓝色最不敏感（0.114）。</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <span class="tag tag-teal">优点</span>
+        <h3>简化计算</h3>
+        <p class="desc">减少数据量 2/3，加快边缘检测、形态学操作、模板匹配等算法速度。</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-teal">应用</span>
+        <h3>典型场景</h3>
+        <p class="desc">OCR文字识别、人脸检测预处理、医学图像分析（CT/X光本身是灰度的）。</p>
+      </div>
+    </div>
+    <button class="ask-btn" onclick="sendPrompt('用OpenCV把彩色图转换为灰度图，并解释不同转换方法的区别')">OpenCV 灰度转换代码 ↗</button>
+  `,
+
+  binary: `
+    <div class="section-title">二值图</div>
+    <div class="section-sub">只有黑和白两种像素——经过阈值化处理，突出前景与背景</div>
+    <div class="card">
+      <span class="tag tag-teal">互动演示</span>
+      <h3>阈值分割</h3>
+      <div id="threshold-demo" style="margin-top:10px">
+        <div class="slider-row">
+          <span class="slider-label" style="width:50px;font-size:12px">阈值</span>
+          <input type="range" min="0" max="255" value="128" id="thresh-slider">
+          <span class="slider-val" id="thresh-val">128</span>
+        </div>
+        <div style="display:flex;gap:16px;margin-top:10px;align-items:flex-start">
+          <div style="flex:1;text-align:center">
+            <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:6px">灰度原图</div>
+            <div id="orig-bin-grid"></div>
+          </div>
+          <div style="display:flex;align-items:center;padding-top:40px;color:var(--color-text-secondary);font-size:20px">→</div>
+          <div style="flex:1;text-align:center">
+            <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:6px">二值结果</div>
+            <div id="result-bin-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="grid3">
+      <div class="card">
+        <span class="tag tag-teal">简单阈值</span>
+        <h3>全局固定值</h3>
+        <p class="desc">像素 &gt; T → 255（白），否则 → 0（黑）。适合光照均匀的场景。</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-teal">OTSU 算法</span>
+        <h3>自动求阈值</h3>
+        <p class="desc">统计直方图，自动找让前景/背景类间方差最大的阈值。无需手动调参。</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-teal">自适应阈值</span>
+        <h3>局部动态值</h3>
+        <p class="desc">每个区域用局部均值/高斯计算阈值，解决光照不均问题（如文档扫描）。</p>
+      </div>
+    </div>
+    <button class="ask-btn" onclick="sendPrompt('解释OTSU自动阈值算法的原理，并用Python代码演示')">深入了解 OTSU 算法 ↗</button>
+  `,
+
+  format: `
+    <div class="section-title">图像格式</div>
+    <div class="section-sub">不同格式适合不同场景——理解各自的特点和取舍</div>
+    <div class="card">
+      <table class="fmt-table">
+        <thead>
+          <tr>
+            <th>格式</th>
+            <th>压缩</th>
+            <th>透明</th>
+            <th>典型用途</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong style="font-weight:500">JPEG</strong></td><td><span class="badge badge-loss">有损</span></td><td>✗</td><td>照片、社交媒体</td></tr>
+          <tr><td><strong style="font-weight:500">PNG</strong></td><td><span class="badge badge-lossless">无损</span></td><td>✓ Alpha</td><td>图标、截图、设计稿</td></tr>
+          <tr><td><strong style="font-weight:500">GIF</strong></td><td><span class="badge badge-lossless">无损</span></td><td>✓ 1bit</td><td>简单动画（仅256色）</td></tr>
+          <tr><td><strong style="font-weight:500">WebP</strong></td><td><span class="badge badge-both">两者均可</span></td><td>✓</td><td>Web 图片（体积更小）</td></tr>
+          <tr><td><strong style="font-weight:500">BMP</strong></td><td>无压缩</td><td>✗</td><td>Windows原生、调试</td></tr>
+          <tr><td><strong style="font-weight:500">TIFF</strong></td><td><span class="badge badge-lossless">无损</span></td><td>✓</td><td>印刷、医学影像</td></tr>
+          <tr><td><strong style="font-weight:500">RAW</strong></td><td>无压缩</td><td>—</td><td>相机原始数据、后期处理</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <span class="tag tag-amber">JPEG 伪影</span>
+        <h3>Block artifact</h3>
+        <p class="desc">JPEG 以 8×8 像素块为单位压缩，质量低时块边界会出现明显的格状失真（块效应）。</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-amber">选择建议</span>
+        <h3>如何选？</h3>
+        <p class="desc">照片/背景 → JPEG；需透明/高精度 → PNG；Web性能优先 → WebP；专业印刷 → TIFF。</p>
+      </div>
+    </div>
+    <button class="ask-btn" onclick="sendPrompt('JPEG的压缩质量参数（quality）如何影响文件大小和图像质量？有什么最佳实践？')">了解 JPEG 质量参数 ↗</button>
+  `,
+
+  compress: `
+    <div class="section-title">图像压缩</div>
+    <div class="section-sub">减少存储空间——有损与无损两大类方法</div>
+    <div class="card">
+      <span class="tag tag-amber">相对文件大小对比</span>
+      <h3>同一张照片（示意）</h3>
+      <div style="margin-top:12px" id="comp-bars"></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <span class="tag tag-amber">无损压缩</span>
+        <h3>原始数据可完全还原</h3>
+        <p class="desc"><strong style="font-weight:500">LZW / DEFLATE：</strong>找重复模式，用短编码替代。PNG 使用 DEFLATE。<br><br><strong style="font-weight:500">RLE：</strong>行程编码，连续相同像素 "AAAAA" → "5A"，适合大面积纯色图。<br><br><strong style="font-weight:500">Huffman：</strong>高频颜色用短编码，低频用长编码。</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-amber">有损压缩</span>
+        <h3>丢弃人眼不敏感的信息</h3>
+        <p class="desc"><strong style="font-weight:500">DCT（离散余弦变换）：</strong>JPEG 核心，把图像分解为频率分量，量化高频细节。<br><br><strong style="font-weight:500">小波变换：</strong>JPEG 2000 使用，边缘更锐利，无块效应。<br><br><strong style="font-weight:500">感知模型：</strong>人眼对亮度变化比色彩变化更敏感，色度可被更多压缩。</p>
+      </div>
+    </div>
+    <div class="card">
+      <span class="tag tag-amber">核心概念</span>
+      <h3>色度二次采样 Chroma Subsampling</h3>
+      <p class="desc">JPEG 将 RGB 转为 YCbCr，对色度通道（Cb/Cr）降低分辨率。4:2:0 表示亮度全采样，色度只采 1/4，是 JPEG 的主要压缩来源。</p>
+    </div>
+    <button class="ask-btn" onclick="sendPrompt('JPEG的DCT压缩原理是什么？请通俗地解释整个压缩流程')">深入了解 JPEG 压缩原理 ↗</button>
+  `
+};
+
+const navEl = document.getElementById('nav');
+const contentEl = document.getElementById('content');
+let currentTopic = 'pixel';
+
+function switchTopic(id) {
+  currentTopic = id;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+  contentEl.innerHTML = `<div class="section active">${sections[id]}</div>`;
+  initSection(id);
+}
+
+topics.forEach(t => {
+  const btn = document.createElement('button');
+  btn.className = 'nav-btn' + (t.id === currentTopic ? ' active' : '');
+  btn.dataset.id = t.id;
+  btn.textContent = t.label;
+  btn.onclick = () => switchTopic(t.id);
+  navEl.appendChild(btn);
+});
+
+function initSection(id) {
+  if (id === 'pixel') initPixel();
+  else if (id === 'rgb') initRGB();
+  else if (id === 'hsv') initHSV();
+  else if (id === 'gray') initGray();
+  else if (id === 'binary') initBinary();
+  else if (id === 'compress') initCompress();
+}
+
+function initPixel() {
+  const colors = [
+    '#E53935','#F4511E','#FB8C00','#FDD835','#43A047','#00ACC1','#1E88E5','#8E24AA','#D81B60',
+    '#6D4C41','#757575','#E53935','#FB8C00','#43A047','#1E88E5','#8E24AA',
+    '#FF8A80','#FFAB40','#FFD740','#CCFF90','#80D8FF','#EA80FC','#FF80AB','#CFD8DC',
+    '#B71C1C','#E65100','#F9A825','#1B5E20','#01579B','#4A148C','#880E4F','#546E7A',
+    '#D32F2F','#F57C00','#FBC02D','#388E3C','#0288D1','#7B1FA2','#C2185B','#455A64',
+    '#EF5350','#FF7043','#FFCA28','#66BB6A','#29B6F6','#AB47BC','#EC407A','#78909C',
+    '#E57373','#FF8A65','#FFE082','#A5D6A7','#81D4FA','#CE93D8','#F48FB1','#B0BEC5',
+  ];
+  const gc = document.getElementById('pixel-grid-container');
+  if (!gc) return;
+  const grid = document.createElement('div');
+  grid.className = 'pixel-grid';
+  grid.style.gridTemplateColumns = 'repeat(9, 32px)';
+  const info = document.getElementById('pixel-info');
+  colors.forEach((c, i) => {
+    const px = document.createElement('div');
+    px.className = 'pixel';
+    px.style.background = c;
+    px.addEventListener('mouseenter', () => {
+      const r = parseInt(c.slice(1,3),16), g = parseInt(c.slice(3,5),16), b = parseInt(c.slice(5,7),16);
+      info.textContent = `像素 (${Math.floor(i/9)}, ${i%9}) → RGB(${r}, ${g}, ${b}) → ${c.toUpperCase()}`;
+    });
+    grid.appendChild(px);
+  });
+  gc.appendChild(grid);
+}
+
+function initRGB() {
+  const sliders = document.getElementById('rgb-sliders');
+  if (!sliders) return;
+  let vals = {R: 66, G: 133, B: 244};
+  const colors = {R: '#E53935', G: '#43A047', B: '#1E88E5'};
+  Object.keys(vals).forEach(ch => {
+    const row = document.createElement('div');
+    row.className = 'slider-row';
+    row.innerHTML = `<span class="slider-label" style="color:${colors[ch]};font-weight:500">${ch}</span>
+      <input type="range" min="0" max="255" value="${vals[ch]}" id="rgb-${ch}">
+      <span class="slider-val" id="rgb-${ch}-v">${vals[ch]}</span>`;
+    sliders.appendChild(row);
+    row.querySelector('input').addEventListener('input', e => {
+      vals[ch] = +e.target.value;
+      row.querySelector(`#rgb-${ch}-v`).textContent = vals[ch];
+      updateRGB();
+    });
+  });
+  function updateRGB() {
+    const hex = '#' + [vals.R, vals.G, vals.B].map(v => v.toString(16).padStart(2,'0')).join('');
+    const p = document.getElementById('rgb-preview');
+    const d = document.getElementById('hex-display');
+    if (p) p.style.background = hex;
+    if (d) d.textContent = `${hex.toUpperCase()} → rgb(${vals.R}, ${vals.G}, ${vals.B})`;
+  }
+  updateRGB();
+}
+
+function initHSV() {
+  const sliders = document.getElementById('hsv-sliders');
+  if (!sliders) return;
+  let H = 210, S = 74, V = 96;
+  const configs = [{id:'H',label:'H',max:360,v:H,unit:'°'},{id:'S',label:'S',max:100,v:S,unit:'%'},{id:'V',label:'V',max:100,v:V,unit:'%'}];
+  configs.forEach(c => {
+    const row = document.createElement('div');
+    row.className = 'slider-row';
+    row.innerHTML = `<span class="slider-label">${c.label}</span>
+      <input type="range" min="0" max="${c.max}" value="${c.v}" id="hsv-${c.id}">
+      <span class="slider-val" id="hsv-${c.id}-v">${c.v}${c.unit}</span>`;
+    sliders.appendChild(row);
+    row.querySelector('input').addEventListener('input', e => {
+      if (c.id==='H') H=+e.target.value;
+      else if (c.id==='S') S=+e.target.value;
+      else V=+e.target.value;
+      row.querySelector(`#hsv-${c.id}-v`).textContent = +e.target.value + c.unit;
+      updateHSV();
+    });
+  });
+  function hsvToRgb(h, s, v) {
+    s/=100; v/=100;
+    const i = Math.floor(h/60)%6;
+    const f = h/60 - Math.floor(h/60);
+    const p = v*(1-s), q = v*(1-f*s), t = v*(1-(1-f)*s);
+    const m = [[v,t,p],[q,v,p],[p,v,t],[p,q,v],[t,p,v],[v,p,q]][i];
+    return m.map(x => Math.round(x*255));
+  }
+  function updateHSV() {
+    const [r,g,b] = hsvToRgb(H,S,V);
+    const hex = '#' + [r,g,b].map(v => v.toString(16).padStart(2,'0')).join('');
+    const p = document.getElementById('hsv-preview');
+    const d = document.getElementById('hsv-display');
+    if (p) p.style.background = hex;
+    if (d) d.textContent = `HSV(${H}°, ${S}%, ${V}%) → ${hex.toUpperCase()}`;
+  }
+  updateHSV();
+}
+
+function initGray() {
+  const strip = document.getElementById('gray-strip');
+  if (!strip) return;
+  for (let i = 0; i <= 255; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'gray-cell';
+    cell.style.background = `rgb(${i},${i},${i})`;
+    strip.appendChild(cell);
+  }
+}
+
+function initBinary() {
+  const grayVals = [
+    [30,80,120,180,220,200,150,100,50,20],
+    [50,100,160,200,240,230,170,120,70,40],
+    [80,140,200,230,250,240,190,140,90,60],
+    [60,120,180,220,240,235,180,130,80,45],
+    [40,90,150,190,230,210,160,110,65,30],
+    [25,70,130,170,210,200,145,95,55,22],
+    [15,55,110,150,190,180,130,80,45,18],
+    [10,40,90,130,170,160,115,70,35,12],
+  ];
+  
+  function makeGrid(containerId, isResult, threshold) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = '';
+    const grid = document.createElement('div');
+    grid.style.display = 'grid';
+    grid.style.gridTemplateColumns = `repeat(10, 20px)`;
+    grid.style.gap = '1px';
+    grid.style.margin = '0 auto';
+    grid.style.width = 'fit-content';
+    grayVals.forEach(row => {
+      row.forEach(v => {
+        const cell = document.createElement('div');
+        cell.style.width = '20px';
+        cell.style.height = '20px';
+        cell.style.fontSize = '7px';
+        cell.style.display = 'flex';
+        cell.style.alignItems = 'center';
+        cell.style.justifyContent = 'center';
+        cell.style.borderRadius = '2px';
+        if (isResult) {
+          const bv = v > threshold ? 255 : 0;
+          cell.style.background = `rgb(${bv},${bv},${bv})`;
+          cell.style.color = bv > 128 ? '#999' : '#ccc';
+          cell.textContent = bv === 255 ? '1' : '0';
+        } else {
+          cell.style.background = `rgb(${v},${v},${v})`;
+          cell.style.color = v > 128 ? '#555' : '#ccc';
+          cell.textContent = v;
+          cell.style.fontSize = '6px';
+        }
+        grid.appendChild(cell);
+      });
+    });
+    el.appendChild(grid);
+  }
+
+  const slider = document.getElementById('thresh-slider');
+  const valEl = document.getElementById('thresh-val');
+  
+  makeGrid('orig-bin-grid', false, 128);
+  makeGrid('result-bin-grid', true, 128);
+  
+  if (slider) {
+    slider.addEventListener('input', e => {
+      const t = +e.target.value;
+      if (valEl) valEl.textContent = t;
+      makeGrid('result-bin-grid', true, t);
+    });
+  }
+}
+
+function initCompress() {
+  const bars = document.getElementById('comp-bars');
+  if (!bars) return;
+  const data = [
+    { label: 'BMP 原图', pct: 100, color: '#B4B2A9' },
+    { label: 'PNG 无损', pct: 62, color: '#5DCAA5' },
+    { label: 'WebP 无损', pct: 45, color: '#1D9E75' },
+    { label: 'JPEG Q80', pct: 18, color: '#378ADD' },
+    { label: 'JPEG Q40', pct: 8, color: '#185FA5' },
+    { label: 'WebP 有损', pct: 6, color: '#0C447C' },
+  ];
+  data.forEach(d => {
+    const row = document.createElement('div');
+    row.className = 'comp-bar';
+    row.innerHTML = `<span class="comp-label">${d.label}</span>
+      <div class="comp-track">
+        <div class="comp-fill" style="width:${d.pct}%; background:${d.color}20; border-left: 3px solid ${d.color}">
+          <span style="font-size:11px;color:var(--color-text-primary)">${d.pct}%</span>
+        </div>
+      </div>`;
+    bars.appendChild(row);
+  });
+}
+
+switchTopic('pixel');
+</script>
